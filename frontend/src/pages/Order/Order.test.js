@@ -65,6 +65,10 @@ describe('Test Order', () => {
     await waitFor(() => {
       return true;
     });
+    await waitFor(() => {
+       expect(screen.getAllByText('$5.00'))
+      .toHaveLength(1);
+    });
   });
 });
 
