@@ -1,47 +1,34 @@
+from django_mock_queries.query import MockModel, MockSet
+
 from api.controllers import Delivery
-from django_mock_queries.query import MockSet, MockModel
 
-def test_LotsOfItems():
-  #Arrange
-  order = MockSet()
-  order.add(MockModel(quantity=5))
-  order.add(MockModel(quantity=5))
-  order.add(MockModel(quantity=5))
-  delivery_distance = 6
-  #Act
-  cost = Delivery.calculate(order,delivery_distance)
-  #Assert
-  assert cost == 7.5
 
-def test_MiddleOfTheRoadItems():
-  #Arrange
-  order = MockSet()
-  order.add(MockModel(quantity=2))
-  order.add(MockModel(quantity=2))
-  order.add(MockModel(quantity=2))
-  delivery_distance = 4
-  #Act
-  cost = Delivery.calculate(order,delivery_distance)
-  #Assert
-  assert cost == 5
-
-def test_LittleItems():
-  #Arrange
+def make_order(*quantities):
     order = MockSet()
-    order.add(MockModel(quantity=2))
-    order.add(MockModel(quantity=2))
-    delivery_distance = 3
-  #Act
-    cost = Delivery.calculate(order,delivery_distance)
-  #Assert
-    assert cost == 2.5
+    for quantity in quantities:
+        order.add(MockModel(quantity=quantity))
+    return order
 
-   #Arrange
-    order = MockSet()
-    order.add(MockModel(quantity=3))
-    order.add(MockModel(quantity=1))
-    del_dist = 2
-    #Act
-    cost = Delivery.calculate(order, del_dist)
-    #Assert
-    assert cost == 2.50
+
+def test_default_delivery_fee_is_3_50_for_small_orders():
+    assert Delivery.calculate(make_order(2, 2), distance=3) == 3.50
+
+
+def test_default_delivery_fee_is_3_50_when_distance_is_short():
+    assert Delivery.calculate(make_order(5, 5, 5), distance=3) == 3.50
+
+
+def test_delivery_fee_is_5_for_medium_orders_and_distance():
+    assert Delivery.calculate(make_order(2, 2, 2), distance=4) == 5.00
+
+
+def test_delivery_fee_is_7_50_for_large_orders_and_distance():
+    assert Delivery.calculate(make_order(5, 5, 5), distance=6) == 7.50
+
+
+def test_delivery_fee_is_3_50_at_item_threshold():
+    assert Delivery.calculate(make_order(2, 2, 1), distance=4) == 3.50
+
+
+def test_delivery_fee_is_3_50_at_distance_threshold():
+    assert Delivery.calculate(make_order(2, 2, 2), distance=3) == 3.50
